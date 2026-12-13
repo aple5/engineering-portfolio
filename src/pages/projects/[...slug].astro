@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection, render } from 'astro:content';
+import { profile } from '../../data/site';
 import { withBase } from '../../lib/urls';
 
 export async function getStaticPaths() {
@@ -12,19 +13,198 @@ const { project } = Astro.props;
 const { Content } = await render(project);
 const allProjects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 const currentIndex = allProjects.findIndex((entry) => entry.id === project.id);
+const prevProject = allProjects[(currentIndex - 1 + allProjects.length) % allProjects.length];
 const nextProject = allProjects[(currentIndex + 1) % allProjects.length];
+const heroCaption = project.data.heroCaption ?? '01 / PROJECT OVERVIEW';
+const heroMeta = project.data.heroMeta ?? 'CAD · SOLIDWORKS';
+const ogImage = project.id === 'rocket-hardware' ? '/images/projects/rocket-nozzle-exploded.png' : project.data.hero;
 ---
 
-<BaseLayout title={`${project.data.title} — ${project.data.subtitle}`} description={project.data.summary}>
+<BaseLayout title={`${project.data.title} — ${project.data.subtitle}`} description={project.data.summary} ogImage={ogImage}>
   <article class="case-study">
-    <div class="page-wrap case-topline"><a class="back-link" href={withBase('/#work')}><span aria-hidden="true">←</span> All projects</a><span class="eyebrow">CASE STUDY <span> / </span> {String(project.data.order).padStart(2, '0')}</span></div>
-    <header class="case-header page-wrap"><p class="eyebrow case-category"><span class="live-dot"></span>{project.data.category}</p><h1>{project.data.title}<span>{project.data.subtitle}</span></h1><p class="case-summary">{project.data.summary}</p><div class="case-tags"><span>{project.data.status}</span>{project.data.tools.map((tool) => <span>{tool}</span>)}</div></header>
-    <figure class="case-hero page-wrap"><img src={withBase(project.data.hero)} alt={project.data.heroAlt} fetchpriority="high" /><figcaption><span>01 / PROJECT OVERVIEW</span><span>CAD · SOLIDWORKS</span></figcaption></figure>
+    <div class="page-wrap case-topline">
+      <a class="back-link" href={withBase('/#work')}><span aria-hidden="true">←</span> All projects</a>
+      <span class="eyebrow">CASE STUDY <span> / </span> {String(project.data.order).padStart(2, '0')} OF {String(allProjects.length).padStart(2, '0')}</span>
+    </div>
+
+    <header class="case-header page-wrap">
+      <p class="eyebrow case-category"><span class="live-dot" aria-hidden="true"></span>{project.data.category}</p>
+      <h1>{project.data.title}<span>{project.data.subtitle}</span></h1>
+      <p class="case-summary">{project.data.summary}</p>
+      <div class="case-tags">
+        <span>{project.data.status}</span>
+        {project.data.tools.map((tool) => <span>{tool}</span>)}
+      </div>
+    </header>
+
+    <figure class="case-hero page-wrap">
+      <button
+        type="button"
+        class="zoom-trigger cad-plate"
+        data-lightbox-src={withBase(project.data.hero)}
+        data-lightbox-alt={project.data.heroAlt}
+        data-lightbox-caption={`${heroCaption} — ${project.data.heroAlt}`}
+        data-lightbox-kind="render"
+        aria-label={`Inspect ${project.data.title} hero view in full resolution`}
+      >
+        <img src={withBase(project.data.hero)} alt={project.data.heroAlt} fetchpriority="high" />
+        <span class="zoom-badge" aria-hidden="true">Inspect view ↗</span>
+      </button>
+      <figcaption><span>{heroCaption}</span><span>{heroMeta}</span></figcaption>
+    </figure>
+
+    {project.data.specs && project.data.specs.length > 0 && (
+      <section class="case-specs page-wrap" aria-label="Key technical specifications">
+        {project.data.specs.map((spec) => (
+          <div class="spec-item">
+            <span class="eyebrow">{spec.label}</span>
+            <strong>{spec.value}</strong>
+            {spec.detail && <p>{spec.detail}</p>}
+          </div>
+        ))}
+      </section>
+    )}
+
     <div class="page-wrap case-body-grid">
-      <aside class="case-facts" aria-label="Project details"><div class="fact-block"><span class="eyebrow">MY ROLE</span><p>Chief CAD designer,<br />programmer & developer</p></div><div class="fact-block"><span class="eyebrow">STATUS</span><p>{project.data.status}</p></div><div class="fact-block"><span class="eyebrow">TOOLS</span><p>{project.data.tools.join(' · ')}</p></div>{project.data.result && <div class="fact-highlight"><span class="eyebrow">RESULT</span><p>{project.data.result}</p></div>}</aside>
+      <aside class="case-facts" aria-label="Project details">
+        <div class="fact-block">
+          <span class="eyebrow">MY ROLE</span>
+          <p>{project.data.role}</p>
+        </div>
+        <div class="fact-block">
+          <span class="eyebrow">CONTEXT</span>
+          <p>{project.data.context}</p>
+        </div>
+        <div class="fact-block">
+          <span class="eyebrow">STATUS</span>
+          <p>{project.data.status}</p>
+        </div>
+        <div class="fact-block">
+          <span class="eyebrow">TOOLS & OUTPUTS</span>
+          <p>{project.data.tools.join(' · ')}</p>
+        </div>
+        {project.data.result && (
+          <div class="fact-highlight">
+            <span class="eyebrow">RESULT</span>
+            <p>{project.data.result}</p>
+          </div>
+        )}
+        <a class="fact-resume-link" href={withBase(profile.resume)} download="Alec-Schneider-Resume.pdf">
+          Download résumé <span aria-hidden="true">↓</span>
+        </a>
+      </aside>
       <div class="case-prose"><Content /></div>
     </div>
-    <section class="case-gallery page-wrap" aria-labelledby="gallery-title"><div class="gallery-heading"><div><p class="eyebrow">A CLOSER LOOK</p><h2 id="gallery-title">Design <em>details.</em></h2></div><span class="gallery-count">{String(project.data.gallery.length).padStart(2, '0')} VIEWS</span></div><div class:list={['gallery-grid', project.data.gallery.length === 1 && 'gallery-grid-single']}>{project.data.gallery.map((image, index) => <figure class="gallery-item"><div class="gallery-image"><img src={withBase(image.src)} alt={image.alt} loading="lazy" decoding="async" /></div><figcaption><span class="gallery-index">{String(index + 2).padStart(2, '0')}</span><span>{image.caption}</span></figcaption></figure>)}</div></section>
-    <nav class="next-project page-wrap" aria-label="Project navigation"><span class="eyebrow">KEEP EXPLORING</span><a href={withBase(`/projects/${nextProject.id}/`)}><span><small>NEXT PROJECT</small><b>{nextProject.data.title} <i aria-hidden="true">↗</i></b></span><span class="next-arrow" aria-hidden="true">↗</span></a></nav>
+
+    <section class="case-gallery page-wrap" aria-labelledby="gallery-title">
+      <div class="gallery-heading">
+        <div>
+          <p class="eyebrow">CAD & DRAWINGS</p>
+          <h2 id="gallery-title">Design <em>details.</em></h2>
+        </div>
+        <span class="gallery-count">{String(project.data.gallery.length).padStart(2, '0')} {project.data.gallery.length === 1 ? 'VIEW' : 'VIEWS'} · CLICK TO INSPECT</span>
+      </div>
+      <div class:list={['gallery-grid', project.data.gallery.length === 1 && 'gallery-grid-single']}>
+        {project.data.gallery.map((image, index) => (
+          <figure class="gallery-item">
+            <button
+              type="button"
+              class:list={['zoom-trigger', 'gallery-image', image.kind === 'drawing' ? 'drawing-plate' : 'cad-plate']}
+              data-lightbox-src={withBase(image.src)}
+              data-lightbox-alt={image.alt}
+              data-lightbox-caption={`${String(index + 2).padStart(2, '0')} — ${image.caption}`}
+              data-lightbox-kind={image.kind}
+              aria-label={`Inspect ${image.label ?? `view ${index + 2}`} in full resolution`}
+            >
+              <img src={withBase(image.src)} alt={image.alt} loading="eager" decoding="sync" />
+              {image.label && <span class="plate-label">{image.label}</span>}
+              <span class="zoom-badge" aria-hidden="true">Zoom ↗</span>
+            </button>
+            <figcaption>
+              <span class="gallery-index">{String(index + 2).padStart(2, '0')}</span>
+              <span>{image.caption}</span>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+
+    <nav class="next-project page-wrap" aria-label="Project navigation">
+      <div class="project-nav-bar">
+        <span class="eyebrow">KEEP EXPLORING</span>
+        <a class="prev-link" href={withBase(`/projects/${prevProject.id}/`)}>
+          <span aria-hidden="true">←</span> Previous: {prevProject.data.title}
+        </a>
+      </div>
+      <a class="next-project-link" href={withBase(`/projects/${nextProject.id}/`)}>
+        <span>
+          <small>NEXT PROJECT</small>
+          <b>{nextProject.data.title} <i aria-hidden="true">↗</i></b>
+        </span>
+        <span class="next-arrow" aria-hidden="true">↗</span>
+      </a>
+    </nav>
   </article>
+
+  <dialog id="cad-lightbox" class="cad-lightbox" aria-label="Full-resolution CAD and drawing inspector">
+    <div class="lightbox-frame">
+      <div class="lightbox-bar">
+        <span class="eyebrow" id="lightbox-kind-label">INSPECT VIEW</span>
+        <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Close inspector">Close ✕</button>
+      </div>
+      <div class="lightbox-stage">
+        <img id="lightbox-img" alt="" />
+      </div>
+      <p class="lightbox-caption" id="lightbox-caption"></p>
+    </div>
+  </dialog>
+
+  <script is:inline>
+    (() => {
+      const dialog = document.getElementById('cad-lightbox');
+      const img = document.getElementById('lightbox-img');
+      const caption = document.getElementById('lightbox-caption');
+      const kindLabel = document.getElementById('lightbox-kind-label');
+      const closeBtn = document.getElementById('lightbox-close');
+      let lastTrigger = null;
+
+      function openLightbox(trigger) {
+        if (!dialog || !img || !caption || !kindLabel) return;
+        const src = trigger.dataset.lightboxSrc || '';
+        const alt = trigger.dataset.lightboxAlt || '';
+        const text = trigger.dataset.lightboxCaption || '';
+        const kind = trigger.dataset.lightboxKind || 'render';
+
+        lastTrigger = trigger;
+        img.src = src;
+        img.alt = alt;
+        caption.textContent = text;
+        kindLabel.textContent = kind === 'drawing' ? '1:1 ENGINEERING DRAWING' : 'CAD MODEL VIEW';
+        dialog.dataset.kind = kind;
+        dialog.showModal();
+        closeBtn && closeBtn.focus();
+      }
+
+      document.querySelectorAll('[data-lightbox-src]').forEach((trigger) => {
+        trigger.addEventListener('click', () => openLightbox(trigger));
+      });
+
+      closeBtn && closeBtn.addEventListener('click', () => dialog && dialog.close());
+
+      dialog && dialog.addEventListener('click', (event) => {
+        if (event.target === dialog) {
+          dialog.close();
+        }
+      });
+
+      dialog && dialog.addEventListener('close', () => {
+        if (img) {
+          img.removeAttribute('src');
+          img.alt = '';
+        }
+        lastTrigger && lastTrigger.focus();
+        lastTrigger = null;
+      });
+    })();
+  </script>
 </BaseLayout>
