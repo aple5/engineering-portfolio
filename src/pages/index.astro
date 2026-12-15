@@ -35,10 +35,7 @@ const [featured, ...otherProjects] = projects;
 
   <section class="work-section page-wrap" id="work" aria-labelledby="work-heading">
     <div class="section-heading">
-      <div>
-        <p class="eyebrow section-label"><span>SELECTED WORK</span><span>PROPULSION · MARINE · ROBOTICS</span></p>
-        <h2 id="work-heading">Projects engineered<br /><em>from CAD to spec.</em></h2>
-      </div>
+      <h2 id="work-heading" class="eyebrow section-label"><span>SELECTED WORK</span><span>PROPULSION · MARINE · ROBOTICS</span></h2>
       <p class="section-side-note">Multi-material rocket hardware,<br />autonomous marine competition,<br />and mechanism design.</p>
     </div>
     {featured && <ProjectCard project={featured} featured />}
@@ -49,15 +46,14 @@ const [featured, ...otherProjects] = projects;
     )}
   </section>
 
-  <section class="about-section" id="about">
-    <div class="page-wrap about-inner">
-      <div class="about-title">
-        <p class="eyebrow"><span>ABOUT</span><span>UCF · ORLANDO, FL</span></p>
-        <h2>Engineering starts<br />with <em>curiosity.</em></h2>
-      </div>
-      <div class="about-copy">
-        <p>I’m a mechanical engineering student at the University of Central Florida focused on turning CAD assemblies into manufacturable hardware—from toleranced multi-material rocket nozzles to autonomous competition vehicles.</p>
-        <p>I bring a hands-on builder’s mindset, close attention to fits and shop drawings, and the persistence to work through tough integration problems.</p>
+  <section class="about-section" id="about" aria-labelledby="about-heading">
+    <div class="page-wrap">
+      <h2 id="about-heading" class="eyebrow about-eyebrow"><span>ABOUT</span><span>UCF · ORLANDO, FL</span></h2>
+      <div class="about-inner">
+        <div class="about-copy">
+          <p>I’m a mechanical engineering student at the University of Central Florida focused on turning CAD assemblies into manufacturable hardware—from toleranced multi-material rocket nozzles to autonomous competition vehicles.</p>
+          <p>I bring a hands-on builder’s mindset, close attention to fits and shop drawings, and the persistence to work through tough integration problems.</p>
+        </div>
         <div class="credentials">
           <div>
             <span class="credential-icon" aria-hidden="true">◧</span>
