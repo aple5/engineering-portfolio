@@ -68,12 +68,11 @@ const [featured, ...otherProjects] = projects;
     </div>
   </section>
 
-  <section class="contact-section page-wrap" id="contact">
-    <p class="eyebrow"><span>INTERNSHIPS & ENGINEERING ROLES</span><span>LET’S CONNECT</span></p>
+  <section class="contact-section page-wrap" id="contact" aria-labelledby="contact-heading">
+    <h2 id="contact-heading" class="eyebrow"><span>INTERNSHIPS & ENGINEERING ROLES</span><span>LET’S CONNECT</span></h2>
     <div class="contact-row">
-      <h2>Good work<br /><em>starts somewhere.</em></h2>
       <div class="contact-actions">
-        <a class="button button-dark" href={`mailto:${profile.email}`}>Say hello <span aria-hidden="true">↗</span></a>
+        <a class="button button-dark" href={`mailto:${profile.email}`}>Email <span aria-hidden="true">↗</span></a>
         <a class="contact-secondary" href={withBase(profile.resume)} download="Alec-Schneider-Resume.pdf">Résumé PDF <span aria-hidden="true">↓</span></a>
         <a class="contact-secondary" href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
         <a class="contact-secondary" href={profile.github} target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
